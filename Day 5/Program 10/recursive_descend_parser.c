@@ -1,0 +1,78 @@
+/* With Left Recursion
+   E -> E+T | T
+   T -> T*F | F
+   F -> (E) | id
+*/
+
+#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+char input[10];
+int i, error;
+
+void E();
+void T();
+void F();
+void Eprime();
+void Tprime();
+
+int main() {
+    printf("\nGrammar without left recursion:\n");
+    printf("\nE -> TE' \nE' -> +TE' | e \nT -> FT' ");
+    printf("\nT' -> *FT' | e \nF -> (E) | id\n");
+
+    while (1) {
+        i = 0;
+        error = 0;
+        printf("\nEnter an arithmetic expression : "); // Eg: a+a*a
+        gets(input);
+        E();
+        if (strlen(input) == i && error == 0)
+            printf("\nAccepted..!!!\n");
+        else
+            printf("\nRejected..!!!\n");
+        exit(0);
+    }
+}
+
+void E() {
+    T();
+    Eprime();
+}
+
+void Eprime() {
+    if (input[i] == '+') {
+        i++;
+        T();
+        Eprime();
+    }
+}
+
+void T() {
+    F();
+    Tprime();
+}
+
+void Tprime() {
+    if (input[i] == '*') {
+        i++;
+        F();
+        Tprime();
+    }
+}
+
+void F() {
+    if (isalnum(input[i]))
+        i++;
+    else if (input[i] == '(') {
+        i++;
+        E();
+        if (input[i] == ')')
+            i++;
+        else
+            error = 1;
+    } else
+        error = 1;
+}
